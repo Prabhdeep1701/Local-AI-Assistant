@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AURA-1 — History</title>
+  <style>
+    :root {
+      --bg: #070707;
+      --panel: rgba(20, 20, 20, 0.9);
+      --panel-soft: rgba(30, 30, 30, 0.72);
+      --line: rgba(255, 255, 255, 0.09);
+      --line-strong: rgba(255, 255, 255, 0.16);
+      --text: #f2f2f2;
+      --muted: #9a9a9a;
+      --muted-strong: #bcbcbc;
+      --accent: #d9d9d9;
+      --accent-soft: rgba(255, 255, 255, 0.12);
+      --glow: rgba(255, 255, 255, 0.22);
+      --purple: #7b6cff;
+      --purple-soft: rgba(123, 108, 255, 0.45);
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+
+    body {
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.05), transparent 30%),
+        radial-gradient(circle at 80% 15%, rgba(123, 108, 255, 0.12), transparent 26%),
+        linear-gradient(180deg, #0d0d0d 0%, #070707 55%, #050505 100%);
+      overflow: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.09) 0.7px, transparent 0.7px),
+        radial-gradient(rgba(255, 255, 255, 0.05) 0.7px, transparent 0.7px);
+      background-size: 22px 22px, 44px 44px;
+      background-position: 0 0, 11px 11px;
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 12px;
+      border: 3px solid var(--purple);
+      border-radius: 16px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04) inset, 0 0 32px rgba(123, 108, 255, 0.24);
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .shell {
+      position: relative;
+      height: 100vh;
+      padding: 20px;
+      z-index: 1;
+    }
+
+    .dashboard {
+      height: 100%;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, rgba(13, 13, 13, 0.92), rgba(8, 8, 8, 0.96));
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+      overflow: hidden;
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--line);
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, rgba(16, 16, 16, 0.95), rgba(11, 11, 11, 0.98));
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 34px;
+    }
+
+    .brand h1 { margin: 0; font-size: 1.75rem; letter-spacing: 0.04em; font-weight: 700; }
+
+    .brand .status {
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 6px; height: 6px;
+      margin-right: 8px;
+      border-radius: 50%;
+      background: #8cff91;
+      box-shadow: 0 0 10px rgba(140, 255, 145, 0.6);
+      vertical-align: middle;
+    }
+
+    .nav { display: grid; gap: 10px; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 54px;
+      padding: 0 16px;
+      border-radius: var(--radius);
+      color: var(--muted-strong);
+      text-decoration: none;
+      transition: transform 160ms ease, background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+      cursor: pointer;
+    }
+
+    .nav-item svg {
+      width: 18px; height: 18px;
+      stroke: currentColor; fill: none; stroke-width: 2;
+      flex: 0 0 auto;
+    }
+
+    .nav-item.active {
+      color: var(--text);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.05));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    .nav-item:hover {
+      transform: translateX(2px);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .sidebar-spacer { flex: 1; }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--line);
+      padding-top: 18px;
+    }
+
+    .main {
+      display: grid;
+      grid-template-rows: 64px minmax(0, 1fr);
+      padding: 0 28px 28px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+      padding: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .topbar .protocol {
+      color: #d0d0d0;
+      font-size: 0.75rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: var(--muted-strong);
+    }
+
+    .topbar-icon {
+      width: 18px; height: 18px;
+      opacity: 0.95;
+      stroke: currentColor; fill: none; stroke-width: 2;
+    }
+
+    .topbar-avatar {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.9), rgba(120,120,120,0.3) 24%, rgba(35,35,35,0.95) 48%, rgba(0,0,0,0.95) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .history-body {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 0;
+      overflow: hidden;
+      height: 100%;
+    }
+
+    .conv-list {
+      border-right: 1px solid var(--line);
+      padding: 22px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .conv-list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding: 0 4px;
+    }
+
+    .conv-list-title {
+      font-size: 0.64rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .conv-count {
+      font-size: 0.64rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      background: rgba(255,255,255,0.07);
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(24, 24, 24, 0.9);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 14px;
+      margin-bottom: 14px;
+    }
+
+    .search-box svg {
+      width: 14px; height: 14px;
+      stroke: var(--muted); fill: none; stroke-width: 2;
+      flex-shrink: 0;
+    }
+
+    .search-box input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    .search-box input::placeholder { color: #555; }
+
+    .conv-item {
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease;
+      display: grid;
+      gap: 6px;
+    }
+
+    .conv-item:hover {
+      background: rgba(255,255,255,0.04);
+      border-color: var(--line);
+    }
+
+    .conv-item.active {
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+      border-color: var(--line-strong);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    .conv-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .conv-title {
+      font-size: 0.86rem;
+      color: var(--text);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .conv-time {
+      font-size: 0.62rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .conv-preview {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.4;
+    }
+
+    .conv-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .conv-badge {
+      font-size: 0.58rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--muted);
+    }
+
+    .conv-badge.completed { border-color: rgba(140,255,145,0.3); color: #8cff91; }
+    .conv-badge.active-session { border-color: rgba(123,108,255,0.4); color: #a89fff; }
+
+    .conv-viewer {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 24px 28px 24px;
+    }
+
+    .viewer-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      color: var(--muted);
+    }
+
+    .viewer-empty svg {
+      width: 42px; height: 42px;
+      stroke: rgba(255,255,255,0.12); fill: none; stroke-width: 1.5;
+    }
+
+    .viewer-empty p {
+      font-size: 0.82rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin: 0;
+    }
+
+    .viewer-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .viewer-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0 0 6px;
+    }
+
+    .viewer-subtitle {
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .viewer-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(24,24,24,0.8);
+      color: var(--muted-strong);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255,255,255,0.08);
+      border-color: var(--line-strong);
+      color: var(--text);
+    }
+
+    .icon-btn svg {
+      width: 15px; height: 15px;
+      stroke: currentColor; fill: none; stroke-width: 2;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.12), transparent);
+      margin-bottom: 20px;
+      flex-shrink: 0;
+    }
+
+    .messages-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding-right: 4px;
+    }
+
+    .messages-scroll::-webkit-scrollbar { width: 4px; }
+    .messages-scroll::-webkit-scrollbar-track { background: transparent; }
+    .messages-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 999px; }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .msg-row .role-label {
+      font-size: 0.58rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    .msg-bubble {
+      padding: 13px 16px;
+      border-radius: 16px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: #ececec;
+      max-width: 78%;
+      border: 1px solid transparent;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .msg-row.assistant .msg-bubble {
+      background: linear-gradient(180deg, rgba(28,28,28,0.9), rgba(20,20,20,0.95));
+      border-color: var(--line);
+      align-self: flex-start;
+      border-bottom-left-radius: 6px;
+    }
+
+    .msg-row.user .msg-bubble {
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.05));
+      border-color: rgba(255,255,255,0.12);
+      align-self: flex-end;
+      border-bottom-right-radius: 6px;
+      color: #d8d8d8;
+    }
+
+    .msg-row.user { align-items: flex-end; }
+    .msg-row.assistant { align-items: flex-start; }
+
+    .conv-list::-webkit-scrollbar { width: 4px; }
+    .conv-list::-webkit-scrollbar-track { background: transparent; }
+    .conv-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 999px; }
+
+    .loading-state {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 40px 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .loading-state .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.12);
+      border-top-color: var(--muted-strong);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #ff6b6b;
+      font-size: 0.82rem;
+    }
+
+    .error-state button {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--line);
+      color: var(--text);
+      padding: 8px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 12px;
+      transition: background 0.2s;
+    }
+
+    .error-state button:hover { background: rgba(255,255,255,0.14); }
+
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+
+    @media (max-width: 1024px) {
+      body { overflow: auto; }
+      .shell { height: auto; min-height: 100vh; padding: 16px; }
+      .dashboard { height: auto; grid-template-columns: 1fr; }
+      .sidebar { border: 0; border-bottom: 1px solid var(--line); }
+      .main { padding: 0 18px 20px; grid-template-rows: 64px minmax(0,1fr); }
+      .history-body { grid-template-columns: 1fr; }
+      .conv-viewer { display: none; }
+      .conv-viewer.visible { display: flex; }
+    }
+
+    @media (max-width: 640px) {
+      body::after { inset: 8px; }
+      .shell { padding: 10px; }
+      .sidebar { padding: 18px 16px; }
+      .brand h1 { font-size: 1.45rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="dashboard">
+
+      <aside class="sidebar">
+        <div class="brand">
+          <h1>AURA-1</h1>
+          <div class="status"><span class="status-dot"></span>System active</div>
+        </div>
+
+        <nav class="nav" aria-label="Primary">
+          <a class="nav-item" href="/">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Z"></path></svg>
+            <span>Chat</span>
+          </a>
+          <a class="nav-item" href="/">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V7a3 3 0 1 0-6 0v4a3 3 0 0 0 3 3Z"></path><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v3"></path></svg>
+            <span>Voice</span>
+          </a>
+          <a class="nav-item active" href="/static/history.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path><path d="M12 7v6l4 2"></path></svg>
+            <span>History</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+
+        <div class="sidebar-footer">
+          <a class="nav-item" href="/">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"></path><path d="M19.4 15a8.1 8.1 0 0 0 .1-1l2-1.2-2-3.6-2.3.5a8 8 0 0 0-1.7-1L15 6.4 10.9 6l-.8 2.2a8 8 0 0 0-1.7 1L6.1 8.2l-2 3.6L6 13a8.1 8.1 0 0 0 .1 1l-1.9 1.2 2 3.6 2.3-.5a8 8 0 0 0 1.7 1L10.9 22l4.1-.4.8-2.2a8 8 0 0 0 1.7-1l2.3.5 2-3.6L19.4 15Z"></path></svg>
+            <span>Chat</span>
+          </a>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="protocol">AURA INTERFACE // HISTORY LOG</div>
+          <div class="topbar-right">
+            <svg class="topbar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h3a5 5 0 0 1 10 0h3"></path><path d="M7 16a5 5 0 0 1 10 0"></path><path d="M12 20h0"></path></svg>
+            <svg class="topbar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18h12"></path><path d="M8 14h8"></path><path d="M10 10h4"></path><path d="M12 6h0"></path></svg>
+            <a href="/" style="display:contents;color:inherit;text-decoration:none;">
+              <svg class="topbar-icon" viewBox="0 0 24 24" aria-hidden="true" style="cursor:pointer;"><path d="M5 19V5"></path><path d="M10 19v-9"></path><path d="M15 19v-13"></path><path d="M20 19v-6"></path></svg>
+            </a>
+            <span>CORE ADMIN</span>
+            <div class="topbar-avatar" aria-hidden="true"></div>
+          </div>
+        </header>
+
+        <div class="history-body">
+          <div class="conv-list" id="convList">
+            <div class="conv-list-header">
+              <span class="conv-list-title">Conversations</span>
+              <span class="conv-count" id="convCount">0</span>
+            </div>
+
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>
+              <input type="text" id="searchInput" placeholder="Search conversations..." />
+            </div>
+
+            <div id="convItems"></div>
+          </div>
+
+          <div class="conv-viewer" id="convViewer">
+            <div class="viewer-empty" id="viewerEmpty">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Z"></path></svg>
+              <p>Select a conversation</p>
+            </div>
+
+            <div id="viewerContent" style="display:none; flex-direction:column; height:100%; overflow:hidden;">
+              <div class="viewer-header">
+                <div>
+                  <p class="viewer-title" id="viewerTitle"></p>
+                  <p class="viewer-subtitle" id="viewerSubtitle"></p>
+                </div>
+                <div class="viewer-actions">
+                  <button class="icon-btn" title="Export" id="exportBtn">
+                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                  </button>
+                  <button class="icon-btn" title="Delete" id="deleteBtn">
+                    <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4h6v2"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="divider"></div>
+              <div class="messages-scroll" id="messagesScroll"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    let allConvs = [];
+    let activeId = null;
+
+    const convItems     = document.getElementById('convItems');
+    const convCount     = document.getElementById('convCount');
+    const searchInput   = document.getElementById('searchInput');
+    const viewerEmpty   = document.getElementById('viewerEmpty');
+    const viewerContent = document.getElementById('viewerContent');
+    const viewerTitle   = document.getElementById('viewerTitle');
+    const viewerSubtitle = document.getElementById('viewerSubtitle');
+    const messagesScroll = document.getElementById('messagesScroll');
+    const exportBtn     = document.getElementById('exportBtn');
+    const deleteBtn     = document.getElementById('deleteBtn');
+
+    async function fetchConvs() {
+      convItems.innerHTML = '<div class="loading-state"><div class="spinner"></div><span>Loading...</span></div>';
+      try {
+        const res = await fetch('/api/conversations');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        allConvs = await res.json();
+      } catch (err) {
+        convItems.innerHTML = `<div class="error-state">
+          <p>Failed to load conversations</p>
+          <p style="font-size:0.7rem;opacity:0.6;margin-top:6px;">${err.message}</p>
+          <button onclick="fetchConvs()">Retry</button>
+        </div>`;
+        return;
+      }
+      renderList(allConvs);
+    }
+
+    function renderList(convs) {
+      convCount.textContent = convs.length;
+      if (convs.length === 0) {
+        convItems.innerHTML = '<div style="text-align:center;padding:40px 0;color:var(--muted);font-size:0.78rem;">No conversations yet</div>';
+        return;
+      }
+      convItems.innerHTML = '';
+      convs.forEach(c => {
+        const el = document.createElement('div');
+        el.className = 'conv-item' + (c.id === activeId ? ' active' : '');
+        el.dataset.id = c.id;
+        el.innerHTML = `
+          <div class="conv-item-top">
+            <span class="conv-title">${esc(c.title)}</span>
+            <span class="conv-time">${esc(c.date)}</span>
+          </div>
+          <div class="conv-preview">${esc(c.preview)}</div>
+          <div class="conv-meta">
+            <span class="conv-badge ${c.status === 'active-session' ? 'active-session' : 'completed'}">
+              ${c.status === 'active-session' ? 'Active' : 'Completed'}
+            </span>
+            <span class="conv-badge">${c.messages.length} messages</span>
+          </div>`;
+        el.addEventListener('click', () => openConv(c.id));
+        convItems.appendChild(el);
+      });
+    }
+
+    function esc(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    function openConv(id) {
+      activeId = id;
+      const conv = allConvs.find(c => c.id === id);
+      if (!conv) return;
+
+      renderList(allConvs.filter(c =>
+        searchInput.value === '' ||
+        c.title.toLowerCase().includes(searchInput.value.toLowerCase()) ||
+        c.preview.toLowerCase().includes(searchInput.value.toLowerCase())
+      ));
+
+      viewerEmpty.style.display = 'none';
+      viewerContent.style.display = 'flex';
+
+      viewerTitle.textContent = conv.title;
+      viewerSubtitle.textContent = `${conv.date} · ${conv.messages.length} messages`;
+
+      messagesScroll.innerHTML = '';
+      conv.messages.forEach(msg => {
+        const row = document.createElement('div');
+        row.className = `msg-row ${msg.role}`;
+        row.innerHTML = `
+          <span class="role-label">${msg.role === 'assistant' ? 'Assistant' : 'User'}</span>
+          <div class="msg-bubble">${esc(msg.text)}</div>`;
+        messagesScroll.appendChild(row);
+      });
+
+      setTimeout(() => { messagesScroll.scrollTop = messagesScroll.scrollHeight; }, 50);
+    }
+
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.toLowerCase();
+      const filtered = allConvs.filter(c =>
+        c.title.toLowerCase().includes(q) || c.preview.toLowerCase().includes(q)
+      );
+      renderList(filtered);
+    });
+
+    exportBtn.addEventListener('click', () => {
+      if (!activeId) return;
+      const conv = allConvs.find(c => c.id === activeId);
+      const text = conv.messages.map(m => `[${m.role.toUpperCase()}]: ${m.text}`).join('\n\n');
+      const blob = new Blob([`${conv.title}\n${'─'.repeat(40)}\n\n${text}`], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${conv.title.replace(/\s+/g, '_')}.txt`;
+      a.click();
+    });
+
+    deleteBtn.addEventListener('click', async () => {
+      if (!activeId) return;
+      if (!confirm('Delete this conversation?')) return;
+      try {
+        const res = await fetch(`/api/conversations/${activeId}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error('Delete failed');
+      } catch (err) {
+        alert('Failed to delete: ' + err.message);
+        return;
+      }
+      allConvs = allConvs.filter(c => c.id !== activeId);
+      activeId = null;
+      viewerEmpty.style.display = 'flex';
+      viewerContent.style.display = 'none';
+      renderList(allConvs);
+    });
+
+    fetchConvs();
+  </script>
+</body>
+</html>

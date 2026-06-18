@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+
+# Virtual environment
+.venv/
+venv/
+
+# Model files (large)
+voice_assistant/models/*.gguf
+voice_assistant/models/*.bin
+voice_assistant/models/*.safetensors
+voice_assistant/models/.cache/
+
+# Audio files (generated)
+voice_assistant/web/static/audio/*.wav
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Conversation storage
+voice_assistant/web/conversations.json
+
+# Build artifacts
+_build/

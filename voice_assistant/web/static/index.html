@@ -1,0 +1,1439 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AURA-1 Interface</title>
+  <style>
+    :root {
+      --bg: #070707;
+      --panel: rgba(20, 20, 20, 0.9);
+      --panel-soft: rgba(30, 30, 30, 0.72);
+      --line: rgba(255, 255, 255, 0.09);
+      --line-strong: rgba(255, 255, 255, 0.16);
+      --text: #f2f2f2;
+      --muted: #9a9a9a;
+      --muted-strong: #bcbcbc;
+      --accent: #d9d9d9;
+      --accent-soft: rgba(255, 255, 255, 0.12);
+      --glow: rgba(255, 255, 255, 0.22);
+      --purple: #7b6cff;
+      --purple-soft: rgba(123, 108, 255, 0.45);
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+      --green: #8cff91;
+      --yellow: #ffd93d;
+      --red: #ff6b6b;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+
+    body {
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.05), transparent 30%),
+        radial-gradient(circle at 80% 15%, rgba(123, 108, 255, 0.12), transparent 26%),
+        linear-gradient(180deg, #0d0d0d 0%, #070707 55%, #050505 100%);
+      overflow: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.09) 0.7px, transparent 0.7px),
+        radial-gradient(rgba(255, 255, 255, 0.05) 0.7px, transparent 0.7px);
+      background-size: 22px 22px, 44px 44px;
+      background-position: 0 0, 11px 11px;
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 12px;
+      border: 3px solid var(--purple);
+      border-radius: 16px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04) inset, 0 0 32px rgba(123, 108, 255, 0.24);
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .shell {
+      position: relative;
+      height: 100vh;
+      padding: 20px;
+      z-index: 1;
+    }
+
+    .dashboard {
+      height: 100%;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, rgba(13, 13, 13, 0.92), rgba(8, 8, 8, 0.96));
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr) 285px;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--line);
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, rgba(16, 16, 16, 0.95), rgba(11, 11, 11, 0.98));
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 34px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+    }
+
+    .brand .status {
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      margin-right: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px rgba(140, 255, 145, 0.6);
+      vertical-align: middle;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+
+    .status-dot.error { background: var(--red); box-shadow: 0 0 10px rgba(255, 107, 107, 0.6); }
+    .status-dot.busy { background: var(--yellow); box-shadow: 0 0 10px rgba(255, 217, 61, 0.6); }
+
+    .nav { display: grid; gap: 10px; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 54px;
+      padding: 0 16px;
+      border-radius: var(--radius);
+      color: var(--muted-strong);
+      text-decoration: none;
+      transition: transform 160ms ease, background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+      cursor: pointer;
+      border: none;
+      background: none;
+      font-family: inherit;
+      font-size: inherit;
+      width: 100%;
+      text-align: left;
+    }
+
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      flex: 0 0 auto;
+    }
+
+    .nav-item.active {
+      color: var(--text);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.05));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    .nav-item:hover {
+      transform: translateX(2px);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .sidebar-spacer { flex: 1; }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--line);
+      padding-top: 18px;
+    }
+
+    .main {
+      display: grid;
+      grid-template-rows: 64px minmax(0, 1fr) auto;
+      padding: 0 24px 24px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+      padding: 0 2px;
+    }
+
+    .topbar .protocol {
+      color: #d0d0d0;
+      font-size: 0.75rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: var(--muted-strong);
+    }
+
+    .topbar-icon {
+      width: 18px;
+      height: 18px;
+      opacity: 0.95;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .topbar-icon:hover { opacity: 1; color: var(--text); }
+
+    .topbar-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.9), rgba(120, 120, 120, 0.3) 24%, rgba(35, 35, 35, 0.95) 48%, rgba(0, 0, 0, 0.95) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .workspace {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) minmax(240px, 1fr);
+      gap: 20px;
+      align-items: center;
+      padding: 34px 12px 24px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .transcript-card {
+      align-self: center;
+      justify-self: center;
+      width: min(100%, 365px);
+      min-height: 345px;
+      padding: 22px 20px 18px;
+      border-radius: 24px;
+      border: 1px solid var(--line-strong);
+      background: linear-gradient(180deg, rgba(22, 22, 22, 0.92), rgba(14, 14, 14, 0.96));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 20px 60px rgba(0, 0, 0, 0.4);
+      overflow-y: auto;
+      max-height: calc(100vh - 260px);
+    }
+
+    .transcript-card::-webkit-scrollbar { width: 4px; }
+    .transcript-card::-webkit-scrollbar-track { background: transparent; }
+    .transcript-card::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 999px; }
+
+    .panel-label {
+      margin: 0 0 12px;
+      color: #dadada;
+      font-size: 0.71rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .panel-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .panel-label-row .panel-label { margin: 0; }
+
+    .clear-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: color 0.2s, background 0.2s;
+      font-family: inherit;
+    }
+
+    .clear-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.14), transparent);
+      margin-bottom: 16px;
+    }
+
+    .message-group {
+      display: grid;
+      gap: 14px;
+    }
+
+    .message { display: grid; gap: 6px; }
+
+    .message .role {
+      font-size: 0.54rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .message .bubble {
+      line-height: 1.55;
+      color: #ececec;
+      font-size: 0.92rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .message.assistant .bubble { max-width: 92%; }
+
+    .message.user .bubble {
+      color: #d0d0d0;
+      font-style: italic;
+      text-align: center;
+      padding: 6px 0;
+    }
+
+    .message.error .bubble { color: var(--red); }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 200px;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      text-align: center;
+    }
+
+    .empty-state svg {
+      width: 36px;
+      height: 36px;
+      stroke: rgba(255, 255, 255, 0.12);
+      fill: none;
+      stroke-width: 1.5;
+      margin-bottom: 4px;
+    }
+
+    .typing-indicator {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 4px;
+    }
+
+    .typing-indicator.visible { display: flex; }
+
+    .typing-indicator span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+      animation: typingDot 1.4s ease-in-out infinite;
+    }
+
+    .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typingDot {
+      0%, 60%, 100% { opacity: 0.3; transform: scale(0.8); }
+      30% { opacity: 1; transform: scale(1.2); }
+    }
+
+    .hero {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 420px;
+    }
+
+    .orb {
+      position: relative;
+      width: min(28vw, 220px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 50%, #ffffff 0 54%, #e8e8e8 54% 60%, #fafafa 60% 69%, #d8d8d8 69% 72%, #f7f7f7 72% 100%);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.26),
+        0 0 28px rgba(255, 255, 255, 0.16),
+        0 0 90px rgba(255, 255, 255, 0.12);
+      transition: box-shadow 0.5s ease, transform 0.5s ease;
+    }
+
+    .orb.listening {
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.26),
+        0 0 28px rgba(140, 255, 145, 0.3),
+        0 0 90px rgba(140, 255, 145, 0.15);
+      animation: orbPulse 1.2s ease-in-out infinite;
+    }
+
+    .orb.thinking {
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.26),
+        0 0 28px rgba(123, 108, 255, 0.5),
+        0 0 90px rgba(123, 108, 255, 0.3);
+      animation: orbThinking 0.6s ease-in-out infinite;
+    }
+
+    .orb.speaking {
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.26),
+        0 0 28px rgba(255, 217, 61, 0.4),
+        0 0 90px rgba(255, 217, 61, 0.2);
+      animation: orbSpeaking 0.8s ease-in-out infinite;
+    }
+
+    @keyframes orbPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    @keyframes orbThinking {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(0.97); }
+    }
+
+    @keyframes orbSpeaking {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.26), 0 0 28px rgba(255, 217, 61, 0.4), 0 0 90px rgba(255, 217, 61, 0.2); }
+      25% { transform: scale(1.02); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3), 0 0 40px rgba(255, 217, 61, 0.5), 0 0 110px rgba(255, 217, 61, 0.25); }
+      75% { transform: scale(0.98); }
+    }
+
+    .orb-ring {
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      animation: ringPulse 4.5s ease-in-out infinite;
+    }
+
+    .orb-ring:nth-child(2) {
+      inset: -28px;
+      border-color: rgba(255, 255, 255, 0.03);
+      animation-delay: 1.4s;
+    }
+
+    @keyframes ringPulse {
+      0%, 100% { transform: scale(1); opacity: 0.55; }
+      50% { transform: scale(1.03); opacity: 0.9; }
+    }
+
+    .state-label {
+      text-align: center;
+      margin-top: 12px;
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color 0.3s;
+    }
+
+    .state-label.listening { color: var(--green); }
+    .state-label.thinking { color: var(--purple); }
+    .state-label.speaking { color: var(--yellow); }
+
+    .audio-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      margin-top: 28px;
+      height: 34px;
+      justify-content: center;
+    }
+
+    .audio-bars span {
+      width: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      opacity: 0.85;
+      animation: bounce 1.2s ease-in-out infinite;
+    }
+
+    .audio-bars span:nth-child(odd) { animation-duration: 1.45s; }
+    .audio-bars span:nth-child(3n) { animation-duration: 1.08s; }
+
+    .audio-bars.idle span { animation: none; height: 6px !important; opacity: 0.3; }
+
+    @keyframes bounce {
+      0%, 100% { height: 10px; }
+      50% { height: 32px; }
+    }
+
+    .composer {
+      padding-top: 16px;
+      position: relative;
+    }
+
+    .input-shell {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      max-width: 640px;
+      margin: 0 auto;
+      width: 100%;
+      background: rgba(40, 40, 40, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 10px 12px 10px 16px;
+      gap: 8px;
+      transition: border-color 200ms ease, box-shadow 200ms ease;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.35);
+    }
+
+    .input-shell:focus-within {
+      border-color: rgba(255, 255, 255, 0.28);
+      box-shadow: 0 4px 28px rgba(0,0,0,0.45);
+    }
+
+    .input-shell.recording {
+      border-color: var(--green);
+      box-shadow: 0 4px 28px rgba(140, 255, 145, 0.15);
+    }
+
+    .prompt-box {
+      flex: 1;
+      min-height: 28px;
+      max-height: 160px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      outline: none;
+      font-size: 0.97rem;
+      font-family: inherit;
+      line-height: 1.55;
+      resize: none;
+      overflow-y: auto;
+      padding: 0;
+    }
+
+    .prompt-box::placeholder { color: #555; }
+
+    .btn {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 160ms ease, transform 120ms ease, opacity 160ms ease;
+    }
+
+    .btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.4;
+    }
+
+    .send-btn {
+      background: #fff;
+      color: #111;
+    }
+
+    .send-btn:hover:not(:disabled) {
+      background: #e8e8e8;
+      transform: scale(1.04);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .send-btn.loading svg { display: none; }
+    .send-btn.loading::after {
+      content: "";
+      width: 16px;
+      height: 16px;
+      border: 2px solid #111;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .mic-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--muted-strong);
+    }
+
+    .mic-btn:hover { background: rgba(255, 255, 255, 0.18); color: var(--text); }
+
+    .mic-btn.recording {
+      background: rgba(255, 107, 107, 0.25);
+      color: var(--red);
+      animation: micPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.4); }
+      50% { box-shadow: 0 0 0 8px rgba(255, 107, 107, 0); }
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      max-width: 640px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .chip {
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(28, 28, 28, 0.8);
+      color: #a8a8a8;
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+      white-space: nowrap;
+    }
+
+    .chip:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e0e0e0;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .chip.is-primary {
+      color: #ececec;
+      border-color: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .chip.is-primary:hover { background: rgba(255, 255, 255, 0.12); }
+
+    .audio-player-wrap {
+      display: none;
+      max-width: 640px;
+      margin: 10px auto 0;
+      padding: 8px 14px;
+      background: rgba(30, 30, 30, 0.9);
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .audio-player-wrap.visible { display: flex; }
+
+    .audio-player-wrap audio {
+      flex: 1;
+      height: 36px;
+    }
+
+    .audio-player-wrap audio::-webkit-media-controls-panel {
+      background: transparent;
+    }
+
+    .close-audio {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      display: flex;
+      transition: color 0.2s;
+    }
+
+    .close-audio:hover { color: var(--text); }
+
+    .close-audio svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .rightbar {
+      border-left: 1px solid var(--line);
+      padding: 24px 22px;
+      display: grid;
+      gap: 18px;
+      align-content: start;
+      background: linear-gradient(180deg, rgba(14, 14, 14, 0.98), rgba(10, 10, 10, 0.98));
+      overflow-y: auto;
+    }
+
+    .rightbar::-webkit-scrollbar { width: 4px; }
+    .rightbar::-webkit-scrollbar-track { background: transparent; }
+    .rightbar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 999px; }
+
+    .stat-card {
+      border-radius: 22px;
+      border: 1px solid var(--line-strong);
+      background: linear-gradient(180deg, rgba(27, 27, 27, 0.92), rgba(16, 16, 16, 0.96));
+      padding: 18px 18px 16px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    .time-card {
+      min-height: 98px;
+      display: grid;
+      align-content: start;
+      gap: 8px;
+    }
+
+    .time-label,
+    .card-label {
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      font-size: 0.64rem;
+    }
+
+    .time-value {
+      font-size: clamp(2.1rem, 3vw, 3rem);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .spark-line {
+      margin: 10px 0 14px;
+      height: 82px;
+      border-radius: 14px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+    }
+
+    .spark-line::before {
+      content: "";
+      position: absolute;
+      inset: 14px 10px;
+      background:
+        linear-gradient(110deg,
+          transparent 0 13%,
+          rgba(255, 255, 255, 0.65) 13.5% 15%,
+          transparent 15.5% 29%,
+          rgba(255, 255, 255, 0.22) 29.5% 31%,
+          transparent 31.5% 49%,
+          rgba(255, 255, 255, 0.68) 49.5% 52%,
+          transparent 52.5% 70%,
+          rgba(255, 255, 255, 0.34) 70.5% 72%,
+          transparent 72.5% 100%);
+      opacity: 0.9;
+    }
+
+    .metric-row { display: grid; gap: 12px; }
+
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #d8d8d8;
+      font-size: 0.64rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .meter {
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .meter > span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.45));
+      transition: width 0.6s ease;
+    }
+
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .module-grid span {
+      aspect-ratio: 1;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .module-grid span.active {
+      background: #f2f2f2;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.45);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(255, 107, 107, 0.15);
+      border: 1px solid rgba(255, 107, 107, 0.3);
+      color: var(--red);
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      z-index: 10000;
+      backdrop-filter: blur(8px);
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .recording-badge {
+      position: fixed;
+      top: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 107, 107, 0.15);
+      border: 1px solid rgba(255, 107, 107, 0.3);
+      color: var(--red);
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      display: none;
+      z-index: 10000;
+      backdrop-filter: blur(8px);
+      align-items: center;
+      gap: 8px;
+    }
+
+    .recording-badge.visible { display: flex; }
+
+    .recording-badge .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      animation: micPulse 1s ease-in-out infinite;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 1280px) {
+      .dashboard { grid-template-columns: 220px minmax(0, 1fr) 260px; }
+      .workspace { grid-template-columns: minmax(300px, 380px) minmax(220px, 1fr); }
+    }
+
+    @media (max-width: 1024px) {
+      body { overflow: auto; }
+      .shell { height: auto; min-height: 100vh; padding: 16px; }
+      .dashboard { height: auto; grid-template-columns: 1fr; }
+      .sidebar, .rightbar { border: 0; border-bottom: 1px solid var(--line); }
+      .main { padding: 0 18px 20px; }
+      .workspace { grid-template-columns: 1fr; padding: 22px 0 18px; }
+      .hero { min-height: 280px; }
+      .transcript-card { max-height: 380px; }
+      .recording-badge { top: 30px; }
+    }
+
+    @media (max-width: 640px) {
+      body::after { inset: 8px; }
+      .shell { padding: 10px; }
+      .sidebar, .rightbar { padding: 18px 16px; }
+      .brand h1 { font-size: 1.45rem; }
+      .topbar { min-height: 64px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+      .input-shell { padding: 8px 10px 8px 14px; }
+      .audio-player-wrap { flex-direction: column; }
+      .audio-player-wrap audio { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="dashboard">
+
+      <!-- Left sidebar -->
+      <aside class="sidebar">
+        <div class="brand">
+          <h1>AURA-1</h1>
+          <div class="status"><span class="status-dot" id="statusDot"></span><span id="statusText">System active</span></div>
+        </div>
+
+        <nav class="nav" aria-label="Primary">
+          <button class="nav-item active" data-page="chat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Z"></path></svg>
+            <span>Chat</span>
+          </button>
+          <button class="nav-item" data-page="voice" id="navVoice">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V7a3 3 0 1 0-6 0v4a3 3 0 0 0 3 3Z"></path><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v3"></path></svg>
+            <span>Voice</span>
+          </button>
+          <a class="nav-item" href="/static/history.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path><path d="M12 7v6l4 2"></path></svg>
+            <span>History</span>
+          </a>
+          <button class="nav-item" data-page="clear" id="navClear">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+            <span>Clear</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+
+        <div class="sidebar-footer">
+          <button class="nav-item" id="navSettings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"></path><path d="M19.4 15a8.1 8.1 0 0 0 .1-1l2-1.2-2-3.6-2.3.5a8 8 0 0 0-1.7-1L15 6.4 10.9 6l-.8 2.2a8 8 0 0 0-1.7 1L6.1 8.2l-2 3.6L6 13a8.1 8.1 0 0 0 .1 1l-1.9 1.2 2 3.6 2.3-.5a8 8 0 0 0 1.7 1L10.9 22l4.1-.4.8-2.2a8 8 0 0 0 1.7-1l2.3.5 2-3.6L19.4 15Z"></path></svg>
+            <span>Settings</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main content -->
+      <main class="main" id="chat">
+        <header class="topbar">
+          <div class="protocol">AURA INTERFACE // PROTOCOL 7.4</div>
+          <div class="topbar-right">
+            <svg class="topbar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h3a5 5 0 0 1 10 0h3"></path><path d="M7 16a5 5 0 0 1 10 0"></path><path d="M12 20h0"></path></svg>
+            <svg class="topbar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18h12"></path><path d="M8 14h8"></path><path d="M10 10h4"></path><path d="M12 6h0"></path></svg>
+            <a href="/static/history.html" style="display:contents;color:inherit;text-decoration:none;">
+              <svg class="topbar-icon" viewBox="0 0 24 24" aria-hidden="true" style="cursor:pointer;"><path d="M5 19V5"></path><path d="M10 19v-9"></path><path d="M15 19v-13"></path><path d="M20 19v-6"></path></svg>
+            </a>
+            <span>CORE ADMIN</span>
+            <div class="topbar-avatar" aria-hidden="true"></div>
+          </div>
+        </header>
+
+        <section class="workspace" aria-label="Assistant workspace">
+          <article class="transcript-card" id="history">
+            <div class="panel-label-row">
+              <p class="panel-label">Live transcript</p>
+              <button class="clear-btn" id="clearTranscript" title="Clear messages">Clear</button>
+            </div>
+            <div class="divider"></div>
+            <div class="message-group" id="transcript">
+              <div class="empty-state" id="emptyState">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Z"></path></svg>
+                <span>Start a conversation<br/>Type a message or use the microphone</span>
+              </div>
+            </div>
+            <div class="typing-indicator" id="typingIndicator">
+              <span></span><span></span><span></span>
+            </div>
+          </article>
+
+          <div class="hero" id="voiceSection">
+            <div>
+              <div class="orb" id="orb" aria-hidden="true">
+                <div class="orb-ring"></div>
+                <div class="orb-ring"></div>
+              </div>
+              <div class="state-label" id="stateLabel">Standing by</div>
+              <div class="audio-bars idle" id="audioBars" aria-hidden="true">
+                <span style="height:16px"></span><span style="height:28px"></span><span style="height:12px"></span><span style="height:22px"></span>
+                <span style="height:15px"></span><span style="height:30px"></span><span style="height:18px"></span><span style="height:10px"></span>
+                <span style="height:24px"></span><span style="height:14px"></span><span style="height:26px"></span><span style="height:12px"></span>
+                <span style="height:20px"></span><span style="height:16px"></span><span style="height:28px"></span><span style="height:11px"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Composer -->
+        <section class="composer" aria-label="Prompt composer">
+          <div class="input-shell" id="inputShell">
+            <label class="visually-hidden" for="prompt">Type a message or speak</label>
+            <textarea
+              id="prompt"
+              class="prompt-box"
+              rows="1"
+              placeholder="Type a message or speak..."
+            ></textarea>
+            <button id="micBtn" class="btn mic-btn" type="button" aria-label="Start recording">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V7a3 3 0 1 0-6 0v4a3 3 0 0 0 3 3Z"></path><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v3"></path></svg>
+            </button>
+            <button id="send" class="btn send-btn" type="button" aria-label="Send message">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+            </button>
+          </div>
+
+          <div class="actions">
+            <button class="chip is-primary" data-prompt="What's the weather like today?">Weather</button>
+            <button class="chip" data-prompt="Run a system diagnostics check.">Diagnostics</button>
+            <button class="chip" data-prompt="Tell me about yourself.">About you</button>
+            <button class="chip" data-prompt="What can you help me with?">Help</button>
+          </div>
+
+          <div class="audio-player-wrap" id="audioPlayerWrap">
+            <audio id="respAudio" controls></audio>
+            <button class="close-audio" id="closeAudio" aria-label="Close audio player">
+              <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <!-- Right sidebar -->
+      <aside class="rightbar">
+        <section class="stat-card time-card">
+          <div class="time-label">System time</div>
+          <div class="time-value" id="clock">00:00:00</div>
+        </section>
+
+        <section class="stat-card">
+          <div class="card-label">Neural load &amp; activity</div>
+          <div class="spark-line" aria-hidden="true"></div>
+          <div class="metric-row">
+            <div class="metric-head"><span>CPU core</span><span id="cpuValue">24%</span></div>
+            <div class="meter"><span id="cpuBar" style="width:24%"></span></div>
+            <div class="metric-head"><span>Memory</span><span id="memoryValue">6.2 GB</span></div>
+            <div class="meter"><span id="memoryBar" style="width:61%"></span></div>
+          </div>
+        </section>
+
+        <section class="stat-card">
+          <div class="card-label">Module latency</div>
+          <div style="height:92px;display:grid;grid-template-columns:repeat(6,1fr);align-items:end;gap:12px;padding:8px 8px 2px;" id="latencyChart">
+            <div style="height:36px;background:rgba(255,255,255,0.12);border-radius:2px;"></div>
+            <div style="height:64px;background:rgba(255,255,255,0.96);border-radius:2px;box-shadow:0 0 12px rgba(255,255,255,0.55);"></div>
+            <div style="height:28px;background:rgba(255,255,255,0.16);border-radius:2px;"></div>
+            <div style="height:32px;background:rgba(255,255,255,0.16);border-radius:2px;"></div>
+            <div style="height:22px;background:rgba(255,255,255,0.96);border-radius:2px;box-shadow:0 0 12px rgba(255,255,255,0.4);"></div>
+            <div style="height:46px;background:rgba(255,255,255,0.16);border-radius:2px;"></div>
+          </div>
+          <div class="metric-head" style="margin-top:8px;"><span>vis</span><span>aud</span><span>log</span><span>mem</span><span>imp</span><span>net</span></div>
+        </section>
+
+        <section class="stat-card">
+          <div class="card-label">Node connectivity</div>
+          <div class="module-grid" aria-hidden="true" id="nodeGrid">
+            <span class="active"></span><span></span><span></span><span class="active"></span><span></span><span></span>
+            <span></span><span></span><span></span><span class="active"></span><span></span><span></span>
+            <span class="active"></span><span></span><span class="active"></span><span></span><span></span><span></span>
+            <span></span><span class="active"></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="metric-head" style="margin-top:12px;">
+            <span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-right:6px;box-shadow:0 0 8px rgba(255,255,255,0.6)"></span>Active</span>
+            <span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.35);margin-right:6px;"></span>Idle</span>
+          </div>
+        </section>
+      </aside>
+
+    </div>
+  </div>
+
+  <div class="recording-badge" id="recordingBadge">
+    <span class="dot"></span>
+    <span>Recording... click mic to stop</span>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const sendBtn        = document.getElementById('send');
+    const micBtn         = document.getElementById('micBtn');
+    const promptEl       = document.getElementById('prompt');
+    const transcript     = document.getElementById('transcript');
+    const emptyState     = document.getElementById('emptyState');
+    const respAudio      = document.getElementById('respAudio');
+    const audioWrap      = document.getElementById('audioPlayerWrap');
+    const closeAudio     = document.getElementById('closeAudio');
+    const clockEl        = document.getElementById('clock');
+    const cpuValue       = document.getElementById('cpuValue');
+    const cpuBar         = document.getElementById('cpuBar');
+    const memoryValue    = document.getElementById('memoryValue');
+    const memoryBar      = document.getElementById('memoryBar');
+    const orb            = document.getElementById('orb');
+    const stateLabel     = document.getElementById('stateLabel');
+    const audioBars      = document.getElementById('audioBars');
+    const typingIndicator = document.getElementById('typingIndicator');
+    const statusDot      = document.getElementById('statusDot');
+    const statusText     = document.getElementById('statusText');
+    const toast          = document.getElementById('toast');
+    const inputShell     = document.getElementById('inputShell');
+    const recordingBadge = document.getElementById('recordingBadge');
+    const clearTranscript = document.getElementById('clearTranscript');
+    const latencyChart   = document.getElementById('latencyChart');
+    const nodeGrid       = document.getElementById('nodeGrid');
+
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+    let state = 'idle';
+    let toastTimeout = null;
+
+    function setState(newState) {
+      state = newState;
+      orb.className = 'orb';
+      stateLabel.className = 'state-label';
+      if (newState === 'idle') {
+        stateLabel.textContent = 'Standing by';
+        audioBars.classList.add('idle');
+      } else if (newState === 'listening') {
+        orb.classList.add('listening');
+        stateLabel.textContent = 'Listening';
+        stateLabel.classList.add('listening');
+        audioBars.classList.remove('idle');
+      } else if (newState === 'thinking') {
+        orb.classList.add('thinking');
+        stateLabel.textContent = 'Processing';
+        stateLabel.classList.add('thinking');
+        audioBars.classList.add('idle');
+      } else if (newState === 'speaking') {
+        orb.classList.add('speaking');
+        stateLabel.textContent = 'Speaking';
+        stateLabel.classList.add('speaking');
+        audioBars.classList.remove('idle');
+      }
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('visible');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.remove('visible'), 4000);
+    }
+
+    function setStatus(mode) {
+      statusDot.className = 'status-dot';
+      if (mode === 'error') { statusDot.classList.add('error'); statusText.textContent = 'Error'; }
+      else if (mode === 'busy') { statusDot.classList.add('busy'); statusText.textContent = 'Processing'; }
+      else { statusText.textContent = 'System active'; }
+    }
+
+    function pad(v) { return String(v).padStart(2, '0'); }
+
+    function tickClock() {
+      const n = new Date();
+      clockEl.textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
+    }
+
+    function animateStats() {
+      const cpu = 18 + Math.floor(Math.random() * 28);
+      const memory = 5.6 + Math.random() * 1.6;
+      cpuValue.textContent = `${cpu}%`;
+      cpuBar.style.width = `${cpu}%`;
+      memoryValue.textContent = `${memory.toFixed(1)} GB`;
+      memoryBar.style.width = `${Math.min(92, Math.round((memory / 8) * 100))}%`;
+
+      const bars = latencyChart.querySelectorAll('div');
+      bars.forEach(bar => {
+        const h = 10 + Math.floor(Math.random() * 70);
+        bar.style.height = h + 'px';
+        const bright = Math.random() > 0.7;
+        bar.style.background = bright ? 'rgba(255,255,255,0.96)' : 'rgba(255,255,255,0.12)';
+        bar.style.boxShadow = bright ? '0 0 12px rgba(255,255,255,0.4)' : 'none';
+      });
+
+      const nodes = nodeGrid.querySelectorAll('span');
+      nodes.forEach(node => {
+        node.className = Math.random() > 0.6 ? 'active' : '';
+      });
+    }
+
+    function appendMessage(role, text) {
+      emptyState.style.display = 'none';
+      const msg = document.createElement('div');
+      msg.className = `message ${role}`;
+      msg.innerHTML = `<div class="role">${role === 'assistant' ? 'Assistant' : role === 'error' ? 'Error' : 'You'}</div><div class="bubble"></div>`;
+      msg.querySelector('.bubble').textContent = text;
+      transcript.appendChild(msg);
+      transcript.closest('.transcript-card').scrollTop = 9999;
+    }
+
+    function appendTyping() {
+      typingIndicator.classList.add('visible');
+      transcript.closest('.transcript-card').scrollTop = 9999;
+    }
+
+    function removeTyping() {
+      typingIndicator.classList.remove('visible');
+    }
+
+    async function sendPrompt() {
+      const text = promptEl.value.trim();
+      if (!text) return;
+
+      sendBtn.disabled = true;
+      sendBtn.classList.add('loading');
+      appendMessage('user', text);
+      promptEl.value = '';
+      promptEl.style.height = 'auto';
+      setState('thinking');
+      setStatus('busy');
+      appendTyping();
+
+      try {
+        const response = await fetch('/api/text', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text }),
+        });
+
+        const payload = await response.json();
+
+        removeTyping();
+
+        if (!response.ok) {
+          appendMessage('error', payload.error || 'Request failed');
+          setState('idle');
+          setStatus('error');
+          showToast(payload.error || 'An error occurred');
+          return;
+        }
+
+        const assistantText = payload.text || '';
+        if (assistantText) {
+          appendMessage('assistant', assistantText);
+          setState('speaking');
+          setStatus('idle');
+        }
+
+        if (payload.audio_url) {
+          respAudio.src = payload.audio_url;
+          respAudio.load();
+          audioWrap.classList.add('visible');
+          respAudio.play().catch(() => {});
+          respAudio.onended = () => { setState('idle'); };
+          respAudio.onpause = () => { if (respAudio.ended) setState('idle'); };
+        } else {
+          setState('idle');
+        }
+      } catch (error) {
+        removeTyping();
+        appendMessage('error', String(error));
+        setState('idle');
+        setStatus('error');
+        showToast('Connection error. Is the server running?');
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.classList.remove('loading');
+      }
+    }
+
+    /* Microphone recording */
+    async function toggleRecording() {
+      if (isRecording) {
+        stopRecording();
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Microphone access is not supported in this browser');
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) audioChunks.push(e.data);
+        };
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          if (audioChunks.length === 0) return;
+          const blob = new Blob(audioChunks, { type: 'audio/webm' });
+          audioChunks = [];
+          await sendAudio(blob);
+        };
+        mediaRecorder.start();
+        isRecording = true;
+        micBtn.classList.add('recording');
+        inputShell.classList.add('recording');
+        recordingBadge.classList.add('visible');
+        setState('listening');
+        showToast('Recording... click the mic button to stop');
+      } catch (err) {
+        showToast('Microphone access denied. Please allow microphone permissions.');
+      }
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+      isRecording = false;
+      micBtn.classList.remove('recording');
+      inputShell.classList.remove('recording');
+      recordingBadge.classList.remove('visible');
+    }
+
+    async function sendAudio(blob) {
+      sendBtn.disabled = true;
+      appendMessage('user', '[Voice input]');
+      setState('thinking');
+      setStatus('busy');
+      appendTyping();
+
+      try {
+        const formData = new FormData();
+        formData.append('audio', blob, 'recording.webm');
+
+        const response = await fetch('/api/voice', {
+          method: 'POST',
+          body: formData,
+        });
+
+        const payload = await response.json();
+        removeTyping();
+
+        if (!response.ok) {
+          appendMessage('error', payload.error || 'Voice processing failed');
+          setState('idle');
+          setStatus('error');
+          showToast(payload.error || 'Voice processing failed');
+          return;
+        }
+
+        /* Replace the '[Voice input]' placeholder with actual transcript */
+        const messages = transcript.querySelectorAll('.message');
+        const lastUser = messages[messages.length - 1];
+        if (lastUser && lastUser.classList.contains('user')) {
+          lastUser.querySelector('.bubble').textContent = payload.transcript || '[Voice input]';
+        }
+
+        if (payload.text) {
+          appendMessage('assistant', payload.text);
+          setState('speaking');
+          setStatus('idle');
+        }
+
+        if (payload.audio_url) {
+          respAudio.src = payload.audio_url;
+          respAudio.load();
+          audioWrap.classList.add('visible');
+          respAudio.play().catch(() => {});
+          respAudio.onended = () => { setState('idle'); };
+          respAudio.onpause = () => { if (respAudio.ended) setState('idle'); };
+        } else {
+          setState('idle');
+        }
+      } catch (error) {
+        removeTyping();
+        appendMessage('error', String(error));
+        setState('idle');
+        setStatus('error');
+        showToast('Voice processing failed. Is the server running?');
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    /* Clear transcript */
+    function clearMessages() {
+      transcript.querySelectorAll('.message').forEach(el => el.remove());
+      removeTyping();
+      emptyState.style.display = 'flex';
+      setState('idle');
+    }
+
+    /* Auto-resize textarea */
+    promptEl.addEventListener('input', () => {
+      promptEl.style.height = 'auto';
+      promptEl.style.height = Math.min(promptEl.scrollHeight, 160) + 'px';
+    });
+
+    /* Chip shortcuts fill the input and send */
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        promptEl.value = chip.dataset.prompt;
+        promptEl.dispatchEvent(new Event('input'));
+        sendPrompt();
+      });
+    });
+
+    /* Event listeners */
+    sendBtn.addEventListener('click', sendPrompt);
+    micBtn.addEventListener('click', toggleRecording);
+    closeAudio.addEventListener('click', () => {
+      audioWrap.classList.remove('visible');
+      respAudio.pause();
+      respAudio.src = '';
+      setState('idle');
+    });
+    clearTranscript.addEventListener('click', clearMessages);
+
+    promptEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendPrompt();
+      }
+    });
+
+    /* Voice nav button scrolls to orb */
+    document.getElementById('navVoice').addEventListener('click', () => {
+      document.getElementById('voiceSection').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    /* Clear button in nav */
+    document.getElementById('navClear').addEventListener('click', clearMessages);
+
+    /* Settings */
+    document.getElementById('navSettings').addEventListener('click', () => {
+      showToast('Settings panel coming soon');
+    });
+
+    /* Init */
+    tickClock();
+    animateStats();
+    setInterval(tickClock, 1000);
+    setInterval(animateStats, 4200);
+  </script>
+</body>
+</html>
